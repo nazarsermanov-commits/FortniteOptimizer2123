@@ -1,0 +1,61 @@
+name: Build Fortnite Optimizer EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+    paths:
+      - "**.cs"
+      - "**.xaml"
+      - "**.csproj"
+      - "app.manifest"
+      - ".github/workflows/build-exe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore packages
+        run: dotnet restore .\FortniteOptimizer2.csproj --disable-parallel
+
+      - name: Publish portable Windows x64 EXE
+        run: >
+          dotnet publish .\FortniteOptimizer2.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --output .\publish
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+
+      - name: Package portable app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .\release | Out-Null
+          Copy-Item .\publish\FortniteOptimizer2.exe .\release\
+          if (Test-Path .\README.md) { Copy-Item .\README.md .\release\ }
+          Compress-Archive -Path .\release\* -DestinationPath .\FortniteOptimizer2-portable-win-x64.zip -Force
+
+      - name: Upload EXE and ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: FortniteOptimizer2-portable-win-x64
+          path: |
+            publish/FortniteOptimizer2.exe
+            FortniteOptimizer2-portable-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30

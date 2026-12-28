@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+publish/
+release/
+FortniteOptimizer2-portable-win-x64.zip

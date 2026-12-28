@@ -1,0 +1,100 @@
+<Window x:Class="FortniteOptimizer2.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Fortnite Optimizer 2.0" Height="850" Width="1240" MinHeight="700" MinWidth="1000" Background="#0A1020" WindowStartupLocation="CenterScreen">
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,15">
+   <StackPanel><TextBlock Text="FORTNITE OPTIMIZER 2.0" FontSize="24" FontWeight="Bold"/><TextBlock Text="Hardware • FPS • Network • Safe tuning" Foreground="#94A3B8" Margin="0,4"/></StackPanel>
+   <Border DockPanel.Dock="Right" Background="#123B2B" CornerRadius="12" Padding="12,7" VerticalAlignment="Center"><TextBlock Text="● SAFE MODE" Foreground="#86EFAC" FontWeight="Bold"/></Border>
+  </DockPanel>
+  <TabControl Grid.Row="1" Background="#121E31" Foreground="#E5E7EB">
+   <TabItem Header="Обзор"><ScrollViewer><StackPanel Margin="18">
+    <TextBlock Text="Состояние компьютера" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,14"/>
+    <UniformGrid Columns="2">
+     <Border Background="#1B2A40" CornerRadius="8" Padding="15" Margin="5"><StackPanel><TextBlock Text="CPU" Foreground="#93C5FD"/><TextBlock x:Name="CpuInfo" Text="Определение..." FontSize="16" TextWrapping="Wrap" Margin="0,6"/></StackPanel></Border>
+     <Border Background="#1B2A40" CornerRadius="8" Padding="15" Margin="5"><StackPanel><TextBlock Text="GPU" Foreground="#93C5FD"/><TextBlock x:Name="GpuInfo" Text="Определение..." FontSize="16" TextWrapping="Wrap" Margin="0,6"/></StackPanel></Border>
+     <Border Background="#1B2A40" CornerRadius="8" Padding="15" Margin="5"><StackPanel><TextBlock Text="RAM" Foreground="#93C5FD"/><TextBlock x:Name="RamInfo" Text="Определение..." FontSize="16" Margin="0,6"/><TextBlock x:Name="RamSpeedInfo" Text="Частота модулей: определение..." Foreground="#94A3B8" TextWrapping="Wrap"/></StackPanel></Border>
+     <Border Background="#1B2A40" CornerRadius="8" Padding="15" Margin="5"><StackPanel><TextBlock Text="Windows" Foreground="#93C5FD"/><TextBlock x:Name="WindowsInfo" Text="Определение..." FontSize="16" TextWrapping="Wrap" Margin="0,6"/></StackPanel></Border>
+    </UniformGrid>
+    <TextBlock Text="Внимание: датчики доступны не на каждом устройстве. FPS и input latency не показываются как реальные значения без соответствующего источника измерения." TextWrapping="Wrap" Foreground="#FCD34D" Margin="6,16"/>
+   </StackPanel></ScrollViewer></TabItem>
+   <TabItem Header="FPS Monitor"><ScrollViewer><StackPanel Margin="18">
+    <TextBlock Text="Измерение кадров через PresentMon" FontSize="22" FontWeight="SemiBold"/>
+    <TextBlock Text="Выбери официальный PresentMon.exe (Intel PresentMon 2.x). Во время захвата Fortnite должен быть запущен. Продолжительность захвата — до 60 секунд." TextWrapping="Wrap" Foreground="#94A3B8" Margin="0,6,0,12"/>
+    <WrapPanel><Button Content="Выбрать PresentMon.exe" Click="SelectPresentMon_Click"/><Button Content="Начать захват (60 сек)" Click="StartCapture_Click"/><Button Content="Остановить" Background="#475569" Click="StopCapture_Click"/></WrapPanel>
+    <TextBlock x:Name="PresentMonPathText" Text="Исполняемый файл не выбран." Foreground="#93C5FD" TextWrapping="Wrap" Margin="5,8"/>
+    <TextBlock x:Name="CaptureStatus" Text="Ожидание." Margin="5,8" TextWrapping="Wrap"/>
+    <Border Background="#1B2A40" CornerRadius="8" Padding="14" Margin="4,12">
+     <StackPanel><TextBlock Text="Результаты последнего CSV" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <UniformGrid Columns="2">
+       <StackPanel Margin="5"><TextBlock Text="Средний FPS" Foreground="#93C5FD"/><TextBlock x:Name="AvgFpsText" Text="—" FontSize="24" FontWeight="Bold"/></StackPanel>
+       <StackPanel Margin="5"><TextBlock Text="1% Low (оценка)" Foreground="#93C5FD"/><TextBlock x:Name="LowFpsText" Text="—" FontSize="24" FontWeight="Bold"/></StackPanel>
+       <StackPanel Margin="5"><TextBlock Text="Средний frametime" Foreground="#93C5FD"/><TextBlock x:Name="FrameMsText" Text="—" FontSize="24" FontWeight="Bold"/></StackPanel>
+       <StackPanel Margin="5"><TextBlock Text="P99 frametime" Foreground="#93C5FD"/><TextBlock x:Name="P99Text" Text="—" FontSize="24" FontWeight="Bold"/></StackPanel>
+      </UniformGrid>
+     </StackPanel>
+    </Border>
+    <TextBlock Text="Примечание: точные имена столбцов и параметры запуска зависят от сборки PresentMon. Если CLI несовместим, смотри README и используй экспорт CSV из совместимой версии. Показатель 1% Low вычисляется из выбранного интервала между кадрами и может отличаться от методики других оверлеев." TextWrapping="Wrap" Foreground="#FCD34D" Margin="5,8"/>
+   </StackPanel></ScrollViewer></TabItem>
+   <TabItem Header="Hardware"><Grid Margin="18"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="190"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <StackPanel><TextBlock Text="Мониторинг датчиков" FontSize="22" FontWeight="SemiBold"/><TextBlock Text="Обновление примерно раз в секунду. Некоторые датчики требуют драйвер/права или не поддерживаются." Foreground="#94A3B8" Margin="0,5,0,10"/>
+     <WrapPanel><Button Content="Запустить мониторинг" Click="StartHardware_Click"/><Button Content="Остановить" Background="#475569" Click="StopHardware_Click"/></WrapPanel></StackPanel>
+    <Canvas x:Name="HardwareChart" Grid.Row="1" Background="#0F172A" Margin="5,8,5,4" ClipToBounds="True"/>
+    <DataGrid x:Name="HardwareGrid" Grid.Row="2" Margin="4,8,4,4" AutoGenerateColumns="False" IsReadOnly="True" Background="#1B2A40" Foreground="#111827" HeadersVisibility="Column">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="Время" Binding="{Binding Time, StringFormat=HH:mm:ss}" Width="*"/>
+      <DataGridTextColumn Header="CPU load %" Binding="{Binding CpuLoad, StringFormat=F0}" Width="*"/>
+      <DataGridTextColumn Header="GPU load %" Binding="{Binding GpuLoad, StringFormat=F0}" Width="*"/>
+      <DataGridTextColumn Header="CPU °C" Binding="{Binding CpuTemp, StringFormat=F1}" Width="*"/>
+      <DataGridTextColumn Header="GPU °C" Binding="{Binding GpuTemp, StringFormat=F1}" Width="*"/>
+      <DataGridTextColumn Header="CPU MHz" Binding="{Binding CpuClock, StringFormat=F0}" Width="*"/>
+      <DataGridTextColumn Header="GPU MHz" Binding="{Binding GpuClock, StringFormat=F0}" Width="*"/>
+      <DataGridTextColumn Header="GPU W" Binding="{Binding GpuPower, StringFormat=F0}" Width="*"/>
+      <DataGridTextColumn Header="VRAM used MB" Binding="{Binding GpuMemoryUsedMb, StringFormat=F0}" Width="*"/>
+      <DataGridTextColumn Header="RAM used GB" Binding="{Binding MemoryUsedGb, StringFormat=F1}" Width="*"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </Grid></TabItem>
+   <TabItem Header="Сеть"><ScrollViewer><StackPanel Margin="18">
+    <TextBlock Text="Network Analyzer" FontSize="22" FontWeight="SemiBold"/>
+    <DockPanel Margin="0,10"><TextBox x:Name="HostBox" Text="1.1.1.1" Width="240" Padding="8" Background="#1B2A40" Foreground="White" BorderBrush="#334155"/><Button Content="Ping x20" Click="Ping_Click"/><Button Content="Tracert" Click="Trace_Click"/></DockPanel>
+    <TextBox x:Name="NetworkOutput" MinHeight="300" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Background="#1B2A40" Foreground="#E5E7EB" BorderBrush="#334155" Padding="12"/>
+    <TextBlock Text="ICMP может фильтроваться. Маршрут и задержка до публичного узла не равны маршруту и ping до серверов Fortnite. Диагностика ничего не меняет в сетевых настройках." TextWrapping="Wrap" Foreground="#FCD34D" Margin="4,12"/>
+   </StackPanel></ScrollViewer></TabItem>
+   <TabItem Header="Рекомендации"><ScrollViewer><StackPanel Margin="18">
+    <TextBlock Text="Безопасные рекомендации" FontSize="22" FontWeight="SemiBold"/>
+    <Border Background="#1B2A40" CornerRadius="8" Padding="12" Margin="0,10">
+     <StackPanel><TextBlock Text="Профиль оборудования: i5-12400F + RTX 4060 Desktop + 16 GB (2×8 GB) DDR4-3200 Dual Channel + MSI PRO H610M-E DDR4" FontWeight="SemiBold" Foreground="#93C5FD"/>
+      <TextBlock Text="i5-12400F: 6 производительных ядер / 12 потоков, без встроенной графики. RTX 4060 — основной графический адаптер. RAM: 16 GB (2×8 GB), Dual Channel, DDR4-3200. Материнская плата: MSI PRO H610M-E DDR4. Рекомендации ниже не меняют настройки автоматически. Проверяй фактическую загрузку CPU/GPU, температуры, VRAM и frametime в одинаковом игровом сценарии." TextWrapping="Wrap" Margin="0,6"/>
+     </StackPanel>
+    </Border>
+    <TextBlock Text="Монитор: 240 Hz. Для VRR (G-SYNC Compatible / Adaptive-Sync) можно начать тест с лимитом 237 FPS, если игра стабильно держит его; без VRR сравни 240 FPS и Unlimited по frametime и ощущениям. Не считай 237 FPS универсально лучшим значением." TextWrapping="Wrap" Foreground="#CBD5E1" Margin="0,8,0,4"/>
+    <TextBlock Text="Монитор: 240 Hz, FreeSync / Adaptive-Sync. Включи Adaptive-Sync в меню самого монитора. Для RTX 4060 попробуй DisplayPort напрямую от видеокарты и проверь NVIDIA Control Panel → Display → Set up G-SYNC → Enable G-SYNC, G-SYNC Compatible (если пункт доступен). Не каждый FreeSync-монитор гарантированно работает без мерцания с NVIDIA." TextWrapping="Wrap" Foreground="#CBD5E1" Margin="0,8,0,4"/>
+    <TextBlock Text="Стартовый тест VRR: G-SYNC Compatible включён, V-Sync в Fortnite выключен, NVIDIA Reflex On, лимит 237 FPS. Если при этом есть мерцание, пропуски или нестабильность — отключи G-SYNC Compatible и сравни. Для максимального соревновательного FPS отдельно сравни VRR включён/выключен в одинаковом матче; выбирай по frametime и ощущениям, не по обещаниям." TextWrapping="Wrap" Foreground="#CBD5E1" Margin="0,4,0,4"/>
+    <TextBlock Text="FPS и стабильность" FontSize="17" FontWeight="SemiBold" Margin="0,14,0,5"/>
+    <TextBlock Text="• Сравни Performance Mode и DirectX 12 в одинаковой игровой сцене.
+• Для RTX 4060 проверь NVIDIA Reflex в Fortnite; начинай с On, а On + Boost сравни отдельно.
+• При 16 GB RAM проверь, не приближается ли использование памяти к пределу во время матча; закрой тяжёлые фоновые приложения только если они действительно создают нагрузку. Не отключай файл подкачки.
+• MSI PRO H610M-E DDR4 поддерживает 2 слота DDR4, Dual Channel и до 3200 MHz; твои 2×8 GB DDR4-3200 соответствуют заявленным возможностям платы.
+• Убедись, что память работает в двухканальном режиме, если установлены два совместимых модуля; проверь это в BIOS/UEFI или CPU-Z. Не включай XMP без проверки стабильности и поддержки платы.
+• На i5-12400F следи за загрузкой отдельных потоков/ядер: общая загрузка CPU может выглядеть умеренной даже при ограничении одного игрового потока.
+• Не делай вывод о CPU bottleneck по одному проценту загрузки. Сравни GPU utilization, frametime и повторяемую игровую сцену.
+• Если включён DLSS, сравни качество и производительность; не считай его гарантированным снижением input lag.
+• Обновляй драйвер GPU только с сайта производителя.\n• Проверь температуру и частоты под игровой нагрузкой.\n• Убедись, что выбран RTX 4060 и частота обновления дисплея соответствует возможностям монитора.
+• В NVIDIA Control Panel оставляй глобальные параметры по умолчанию; меняй настройки только для Fortnite и по одной.
+• У i5-12400F нет встроенного графического ядра (модель F); подключай монитор к видеовыходам RTX 4060, а не материнской платы.
+• Отключай оверлеи по одному и сравнивай результат." TextWrapping="Wrap"/>
+    <TextBlock Text="Input lag" FontSize="17" FontWeight="SemiBold" Margin="0,14,0,5"/>
+    <TextBlock Text="• Проверь NVIDIA Reflex, если поддерживается.\n• Сравни V-Sync/VRR с учётом разрывов изображения.\n• Используй стабильное USB-подключение мыши.\n• FPS, frametime и задержка мыши — разные метрики." TextWrapping="Wrap"/>
+    <TextBlock Text="Сеть" FontSize="17" FontWeight="SemiBold" Margin="0,14,0,5"/>
+    <TextBlock Text="• Для теста используй Ethernet, если доступен.\n• Останови загрузки и синхронизацию на время сравнения.\n• Сравни шлюз роутера, DNS и несколько внешних узлов.\n• Не используй VPN как универсальный способ снижения ping." TextWrapping="Wrap"/>
+   </StackPanel></ScrollViewer></TabItem>
+   <TabItem Header="История"><StackPanel Margin="18">
+    <TextBlock Text="История диагностики" FontSize="22" FontWeight="SemiBold"/>
+    <TextBlock Text="Записи хранятся локально. Никакая телеметрия не отправляется." Foreground="#94A3B8" Margin="0,5,0,10"/>
+    <ListBox x:Name="HistoryList" Background="#1B2A40" Foreground="#111827" MinHeight="400"/>
+   </StackPanel></TabItem>
+  </TabControl>
+  <TextBlock Grid.Row="2" Text="Локальная обработка • Без изменения файлов Fortnite • Без отключения защиты Windows • Не требует запуска от администратора по умолчанию" Foreground="#64748B" FontSize="11" Margin="4,12,0,0"/>
+ </Grid>
+</Window>
