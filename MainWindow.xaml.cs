@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly HardwareMonitorService _hardware = new();
     private readonly NetworkAnalyzerService _network = new();
     private readonly HistoryService _history = new();
+    private readonly TweakService _tweaks = new();
     private readonly DispatcherTimer _hardwareTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly ObservableCollection<MetricSnapshot> _snapshots = new();
     private string? _presentMonExe;
@@ -30,6 +31,8 @@ public partial class MainWindow : Window
         HardwareChart.SizeChanged += (_, _) => RenderHardwareChart();
         LoadSystemInfo();
         HistoryList.ItemsSource = _history.Load();
+        GameDvrStatus.Text = _tweaks.IsGameDvrBackupAvailable ? "Статус: есть резервная копия; можно откатить." : "Статус: исходные настройки не менялись приложением.";
+        PowerPlanStatus.Text = _tweaks.IsPowerBackupAvailable ? "Статус: есть резервная копия исходной схемы питания; можно откатить." : "Статус: текущая схема питания не изменялась приложением.";
         _hardwareTimer.Tick += (_, _) => ReadHardware();
     }
 
@@ -179,6 +182,71 @@ public partial class MainWindow : Window
         NetworkOutput.Text = "Трассировка выполняется...";
         try { NetworkOutput.Text = await _network.TraceAsync(HostBox.Text.Trim()); _history.Add($"Tracert: {HostBox.Text.Trim()}"); RefreshHistory(); }
         catch (Exception ex) { NetworkOutput.Text = ex.Message; }
+    }
+
+
+    private void ApplyGameDvr_Click(object sender, RoutedEventArgs e)
+    {
+        var answer = MessageBox.Show(
+            "Отключить фоновую запись Xbox Game DVR для текущего пользователя?\n\nЭто может отключить фоновую запись клипов Game Bar. Исходные значения реестра будут сохранены, действие можно откатить.",
+            "Подтверждение безопасного твика", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+        try
+        {
+            var result = _tweaks.ApplyGameDvrTweak();
+            GameDvrStatus.Text = "Статус: применено; резервная копия сохранена.";
+            _history.Add("Твик: отключена фоновая запись Game DVR (HKCU), резервная копия создана.");
+            RefreshHistory();
+            MessageBox.Show(result, "Fortnite Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { MessageBox.Show($"Не удалось применить твик: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void RestoreGameDvr_Click(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show("Восстановить исходные параметры Game DVR из локальной резервной копии?",
+            "Подтверждение отката", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try
+        {
+            var result = _tweaks.RestoreGameDvrTweak();
+            GameDvrStatus.Text = "Статус: исходные значения восстановлены.";
+            _history.Add("Откат: восстановлены исходные параметры Game DVR.");
+            RefreshHistory();
+            MessageBox.Show(result, "Fortnite Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { MessageBox.Show($"Не удалось выполнить откат: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void ApplyPowerPlan_Click(object sender, RoutedEventArgs e)
+    {
+        var answer = MessageBox.Show(
+            "Переключить Windows на схему «Высокая производительность»?\n\nОна может увеличить энергопотребление и нагрев, а прирост FPS не гарантирован. Исходная схема будет сохранена для отката.",
+            "Подтверждение схемы питания", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+        try
+        {
+            var result = _tweaks.ApplyHighPerformancePlan();
+            PowerPlanStatus.Text = "Статус: высокая производительность; исходная схема сохранена.";
+            _history.Add("Твик: включена схема питания High Performance; исходная схема сохранена.");
+            RefreshHistory();
+            MessageBox.Show(result, "Fortnite Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { MessageBox.Show($"Не удалось переключить схему питания: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void RestorePowerPlan_Click(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show("Вернуть схему электропитания, которая была активна до применения твика?",
+            "Подтверждение отката", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try
+        {
+            var result = _tweaks.RestorePowerPlan();
+            PowerPlanStatus.Text = "Статус: исходная схема питания восстановлена.";
+            _history.Add("Откат: восстановлена исходная схема электропитания.");
+            RefreshHistory();
+            MessageBox.Show(result, "Fortnite Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { MessageBox.Show($"Не удалось выполнить откат: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private void RefreshHistory() => HistoryList.ItemsSource = _history.Load();

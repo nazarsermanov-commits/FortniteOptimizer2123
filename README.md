@@ -114,3 +114,13 @@ Note: this repository workflow creates the EXE on a clean Windows GitHub runner.
 
 ## Build dependency fix
 - `System.Management` is pinned to 10.0.2 to satisfy `LibreHardwareMonitorLib 0.9.6` (which requires `System.Management >= 10.0.2`) and avoid NU1605 package downgrade errors during GitHub Actions restore.
+
+
+## UI refresh and safe reversible tweaks
+- Refreshed WPF styling with explicit high-contrast TabItem templates, readable tab labels, neon-cyan accents, dark panels, and consistent button/text/data-grid styles.
+- Added a dedicated "ТВИКИ" tab.
+- Game DVR background capture: writes two current-user DWORD settings only after confirmation and saves the previous values to `%LOCALAPPDATA%\FortniteOptimizer2\Backups\game-dvr-backup.json`. The Restore button replays the saved values.
+- High Performance power plan: saves the currently active power scheme GUID, then attempts `powercfg /setactive SCHEME_MIN`. The Restore button switches back to the saved scheme.
+- Each tweak has a confirmation dialog and is logged locally. Neither tweak edits Fortnite files, anti-cheat, Windows Defender, Firewall, or Windows services.
+- High Performance can increase power use and temperature; FPS improvement is not guaranteed. Game DVR tweak disables background capture and may affect Game Bar recording.
+- Build/test status: XAML XML is parsed and all XAML Click handlers have matching code-behind methods. A Windows .NET build has not yet been run in this environment.
